@@ -1,167 +1,138 @@
-/* ==========================================
-   WEEK 02 - INTERACTIVE RESUME WEBSITE
-   Developed by: Sasidaran N
-========================================== */
+/* ==================================
+   PRINT / SAVE AS PDF
+================================== */
 
+const printButton = document.getElementById("printButton");
 
-/* ==========================================
-   1. PRINT / SAVE RESUME AS PDF
-========================================== */
+if (printButton) {
 
-function printResume() {
-    window.print();
+    printButton.addEventListener("click", function () {
+
+        window.print();
+
+    });
+
 }
 
 
-/* ==========================================
-   2. SMOOTH NAVIGATION
-========================================== */
+/* ==================================
+   ACTIVE NAVIGATION
+================================== */
+
+const navigationLinks = document.querySelectorAll(".navigation a");
+
+const sections = document.querySelectorAll(
+    ".content-section, #contact"
+);
+
+
+function updateActiveNavigation() {
+
+    let currentSection = "";
+
+    sections.forEach(section => {
+
+        const sectionTop = section.offsetTop;
+
+        if (window.scrollY >= sectionTop - 150) {
+
+            currentSection = section.getAttribute("id");
+
+        }
+
+    });
+
+
+    navigationLinks.forEach(link => {
+
+        link.classList.remove("active");
+
+        if (link.getAttribute("href") === "#" + currentSection) {
+
+            link.classList.add("active");
+
+        }
+
+    });
+
+}
+
+
+window.addEventListener("scroll", updateActiveNavigation);
+
+updateActiveNavigation();
+
+
+/* ==================================
+   SMOOTH SECTION NAVIGATION
+================================== */
+
+navigationLinks.forEach(link => {
+
+    link.addEventListener("click", function (event) {
+
+        const targetID = this.getAttribute("href");
+
+        const targetSection = document.querySelector(targetID);
+
+        if (targetSection) {
+
+            event.preventDefault();
+
+            targetSection.scrollIntoView({
+
+                behavior: "smooth",
+
+                block: "start"
+
+            });
+
+        }
+
+    });
+
+});
+
+
+/* ==================================
+   RESUME LOAD ANIMATION
+================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    const navigationLinks = document.querySelectorAll(
-        ".navigation a, nav a"
+    const contentSections = document.querySelectorAll(
+        ".content-section"
     );
 
-    navigationLinks.forEach(function (link) {
+    contentSections.forEach((section, index) => {
 
-        link.addEventListener("click", function (event) {
+        section.style.animationDelay = `${index * 0.1}s`;
 
-            const targetId = this.getAttribute("href");
+    });
 
-            if (targetId && targetId.startsWith("#")) {
+});
 
-                const targetSection = document.querySelector(targetId);
 
-                if (targetSection) {
+/* ==================================
+   BACK TO TOP
+================================== */
 
-                    event.preventDefault();
+const backToTop = document.querySelector(".footer a");
 
-                    targetSection.scrollIntoView({
-                        behavior: "smooth",
-                        block: "start"
-                    });
+if (backToTop) {
 
-                }
+    backToTop.addEventListener("click", function (event) {
 
-            }
+        event.preventDefault();
+
+        window.scrollTo({
+
+            top: 0,
+
+            behavior: "smooth"
 
         });
 
     });
 
-
-    /* ==========================================
-       3. ACTIVE NAVIGATION HIGHLIGHT
-    ========================================== */
-
-    const sections = document.querySelectorAll(
-        "section[id]"
-    );
-
-    function updateActiveNavigation() {
-
-        let currentSection = "";
-
-        sections.forEach(function (section) {
-
-            const sectionTop = section.getBoundingClientRect().top;
-
-            if (sectionTop <= 180) {
-
-                currentSection = section.id;
-
-            }
-
-        });
-
-        navigationLinks.forEach(function (link) {
-
-            link.classList.remove("active");
-
-            if (
-                link.getAttribute("href") === "#" + currentSection
-            ) {
-
-                link.classList.add("active");
-
-            }
-
-        });
-
-    }
-
-    window.addEventListener("scroll", updateActiveNavigation);
-
-    updateActiveNavigation();
-
-
-    /* ==========================================
-       4. FOOTER YEAR AUTOMATIC UPDATE
-    ========================================== */
-
-    const footer = document.querySelector(".resume-footer p");
-
-    if (footer) {
-
-        footer.textContent =
-            "© " + new Date().getFullYear() +
-            " SASIDARAN N. All Rights Reserved.";
-
-    }
-
-
-    /* ==========================================
-       5. PAGE LOAD ANIMATION
-    ========================================== */
-
-    document.body.classList.add("loaded");
-
-
-    /* ==========================================
-       6. MOBILE NAVIGATION
-    ========================================== */
-
-    const menuButton = document.querySelector(".menu-toggle");
-
-    const navigation = document.querySelector(".navigation");
-
-    if (menuButton && navigation) {
-
-        menuButton.addEventListener("click", function () {
-
-            navigation.classList.toggle("show");
-
-        });
-
-        navigationLinks.forEach(function (link) {
-
-            link.addEventListener("click", function () {
-
-                navigation.classList.remove("show");
-
-            });
-
-        });
-
-    }
-
-});
-
-
-/* ==========================================
-   7. PRINT EVENT
-========================================== */
-
-window.addEventListener("beforeprint", function () {
-
-    console.log("Preparing resume for printing...");
-
-});
-
-
-window.addEventListener("afterprint", function () {
-
-    console.log("Resume printing completed.");
-
-});
+}
