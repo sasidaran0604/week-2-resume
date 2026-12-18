@@ -1,110 +1,167 @@
-```javascript
-/* ==================================
+/* ==========================================
+   WEEK 02 - INTERACTIVE RESUME WEBSITE
+   Developed by: Sasidaran N
+========================================== */
+
+
+/* ==========================================
    1. PRINT / SAVE RESUME AS PDF
-================================== */
+========================================== */
 
 function printResume() {
     window.print();
 }
 
 
-/* ==================================
-   2. SMOOTH SECTION NAVIGATION
-================================== */
+/* ==========================================
+   2. SMOOTH NAVIGATION
+========================================== */
 
-document.querySelectorAll('.navigation a').forEach(link => {
+document.addEventListener("DOMContentLoaded", function () {
 
-    link.addEventListener('click', function (event) {
+    const navigationLinks = document.querySelectorAll(
+        ".navigation a, nav a"
+    );
 
-        const targetId = this.getAttribute('href');
+    navigationLinks.forEach(function (link) {
 
-        const targetSection = document.querySelector(targetId);
+        link.addEventListener("click", function (event) {
 
-        if (targetSection) {
+            const targetId = this.getAttribute("href");
 
-            event.preventDefault();
+            if (targetId && targetId.startsWith("#")) {
 
-            targetSection.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
+                const targetSection = document.querySelector(targetId);
 
-        }
+                if (targetSection) {
 
-    });
+                    event.preventDefault();
 
-});
+                    targetSection.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
 
+                }
 
-/* ==================================
-   3. ACTIVE NAVIGATION HIGHLIGHT
-================================== */
+            }
 
-const sections = document.querySelectorAll(
-    '.main-content section[id], .sidebar-section[id]'
-);
-
-const navigationLinks = document.querySelectorAll(
-    '.navigation a'
-);
-
-function updateActiveNavigation() {
-
-    let currentSection = '';
-
-    sections.forEach(section => {
-
-        const sectionTop = section.offsetTop;
-
-        if (window.scrollY >= sectionTop - 180) {
-
-            currentSection = section.getAttribute('id');
-
-        }
+        });
 
     });
 
-    navigationLinks.forEach(link => {
 
-        link.classList.remove('active');
+    /* ==========================================
+       3. ACTIVE NAVIGATION HIGHLIGHT
+    ========================================== */
 
-        if (link.getAttribute('href') === '#' + currentSection) {
+    const sections = document.querySelectorAll(
+        "section[id]"
+    );
 
-            link.classList.add('active');
+    function updateActiveNavigation() {
 
-        }
+        let currentSection = "";
 
-    });
+        sections.forEach(function (section) {
 
-}
+            const sectionTop = section.getBoundingClientRect().top;
 
-window.addEventListener('scroll', updateActiveNavigation);
+            if (sectionTop <= 180) {
 
+                currentSection = section.id;
 
-/* ==================================
-   4. PAGE LOAD ANIMATION
-================================== */
+            }
 
-document.addEventListener('DOMContentLoaded', () => {
+        });
 
-    document.body.classList.add('loaded');
+        navigationLinks.forEach(function (link) {
+
+            link.classList.remove("active");
+
+            if (
+                link.getAttribute("href") === "#" + currentSection
+            ) {
+
+                link.classList.add("active");
+
+            }
+
+        });
+
+    }
+
+    window.addEventListener("scroll", updateActiveNavigation);
 
     updateActiveNavigation();
 
+
+    /* ==========================================
+       4. FOOTER YEAR AUTOMATIC UPDATE
+    ========================================== */
+
+    const footer = document.querySelector(".resume-footer p");
+
+    if (footer) {
+
+        footer.textContent =
+            "© " + new Date().getFullYear() +
+            " SASIDARAN N. All Rights Reserved.";
+
+    }
+
+
+    /* ==========================================
+       5. PAGE LOAD ANIMATION
+    ========================================== */
+
+    document.body.classList.add("loaded");
+
+
+    /* ==========================================
+       6. MOBILE NAVIGATION
+    ========================================== */
+
+    const menuButton = document.querySelector(".menu-toggle");
+
+    const navigation = document.querySelector(".navigation");
+
+    if (menuButton && navigation) {
+
+        menuButton.addEventListener("click", function () {
+
+            navigation.classList.toggle("show");
+
+        });
+
+        navigationLinks.forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                navigation.classList.remove("show");
+
+            });
+
+        });
+
+    }
+
 });
 
 
-/* ==================================
-   5. CURRENT YEAR IN FOOTER
-================================== */
+/* ==========================================
+   7. PRINT EVENT
+========================================== */
 
-const footerText = document.querySelector('.resume-footer p');
+window.addEventListener("beforeprint", function () {
 
-if (footerText) {
+    console.log("Preparing resume for printing...");
 
-    footerText.textContent =
-        '© ' + new Date().getFullYear() + ' SASIDARAN N.';
+});
 
-}
 
-```
+window.addEventListener("afterprint", function () {
+
+    console.log("Resume printing completed.");
+
+});
